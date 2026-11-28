@@ -238,3 +238,38 @@ class _StarPainter extends CustomPainter {
 /// Dilin anahtarını okuyup yazıyı çizen kısa yol.
 Text trText(BuildContext context, String key, {double size = 0.07, int weight = 500, Color color = kInk, TextAlign align = TextAlign.center}) =>
     Text(tr(key), textAlign: align, style: ts(sw(context) * size, weight: weight, color: color));
+
+/// Amber zeminli onay penceresi. Onaylanırsa true döner.
+Future<bool> duyConfirm(BuildContext context, {required String title, required String message, required String yes, required String no, IconData? icon}) async {
+  final w = sw(context);
+  final r = await showDialog<bool>(
+    context: context,
+    barrierColor: const Color(0x99000000),
+    builder: (ctx) => Dialog(
+      backgroundColor: kAmber,
+      insetPadding: EdgeInsets.symmetric(horizontal: w * 0.09),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(w * 0.05)),
+      child: Padding(
+        padding: EdgeInsets.all(w * 0.06),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) Icon(icon, size: w * 0.13, color: kInk),
+            Text(title, textAlign: TextAlign.center, style: ts(w * 0.056, weight: 700)),
+            SizedBox(height: w * 0.03),
+            Text(message, textAlign: TextAlign.center, style: ts(w * 0.042, weight: 500, height: 1.3)),
+            SizedBox(height: w * 0.06),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                DuyButton(width: w * 0.3, height: w * 0.125, fontSize: w * 0.04, text: no, onTap: () => Navigator.of(ctx).pop(false)),
+                DuyButton(width: w * 0.36, height: w * 0.125, fontSize: w * 0.04, text: yes, onTap: () => Navigator.of(ctx).pop(true)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return r ?? false;
+}

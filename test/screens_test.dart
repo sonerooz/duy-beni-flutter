@@ -88,15 +88,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(tr('play')), findsOneWidget, reason: 'açılıştan sonra ana menü gelmeli');
     await settle();
+    expect(find.text(tr('gotIt')), findsOneWidget, reason: 'ilk açılışta nasıl oynanır penceresi çıkmalı');
+    await shot('01a_ilk_acilis_nasil_oynanir');
+    await tester.tap(find.text(tr('gotIt')));
+    await tester.pumpAndSettle();
+    expect(g.howToSeen, isTrue);
     await shot('01_ana_menu');
+    await tester.tap(find.byKey(const Key('exit')));
+    await tester.pumpAndSettle();
+    expect(find.text(tr('exitMessage')), findsOneWidget, reason: 'çıkış düğmesi onay sormalı');
+    await shot('01b_cikis_onayi');
+    await tester.tap(find.text(tr('exitNo')));
+    await tester.pumpAndSettle();
 
     // ---- ayarlar
     await show(const SettingsScreen());
     await shot('02_ayarlar');
+    expect(g.duration, 30, reason: 'ilk açılışta süre 30 sn olmalı');
     await tester.tap(find.text('${g.duration} ${tr('sec')}'));
-    await tester.pump();
-    expect(g.duration, 90, reason: 'süre düğmesi 60 -> 90 yapmalı');
-    g.duration = 60;
+    await tester.pumpAndSettle();
+    expect(g.duration, 60, reason: 'süre düğmesi 30 -> 60 yapmalı');
+    g.level = 'ORTA';
 
     // ---- hazır ekranı ve geri sayım
     g.startSeries();

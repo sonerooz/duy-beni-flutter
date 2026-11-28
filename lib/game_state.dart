@@ -20,11 +20,25 @@ class Game {
 
   SharedPreferences? _prefs;
 
-  // --- ayarlar (diske kaydedilir)
+  static const defaultDuration = 30;
+  static const defaultLevel = 'KOLAY';
+
+  /// Reklam kilidi (şimdilik kapalı; reklam eklenince `--dart-define=AD_LOCKS=true`):
+  /// açıkken dil/jargon, süre ve zorluk her açılışta varsayılana döner, değiştirmek için o ayarın kilidi
+  /// ödüllü reklamla açılır ve uygulama kapanana kadar açık kalır. Kapalıyken ayarlar serbesttir ve diske kaydedilir.
+  static const adLocks = bool.fromEnvironment('AD_LOCKS');
+
+  // --- ayarlar. İlk açılışta Türkçe, 30 sn, kolay.
   int packIndex = 0;
-  int duration = 60;
-  String level = 'ORTA';
+  int duration = defaultDuration;
+  String level = defaultLevel;
   int teams = 2;
+
+  /// Bu oturumda reklamla açılmış ayarlar: 'pack', 'duration', 'level'.
+  final Set<String> unlocked = {};
+
+  /// "Nasıl oynanır" penceresi ilk açılışta bir kez gösterilir.
+  bool howToSeen = false;
 
   // --- maç
   int currentTeam = 1;
@@ -44,22 +58,32 @@ class Game {
   Future<void> init({SharedPreferences? prefs}) async {
     _prefs = prefs ?? await SharedPreferences.getInstance();
     final p = _prefs!;
-    packIndex = (p.getInt('pack') ?? packIndex).clamp(0, packs.length - 1);
-    final d = p.getInt('duration');
-    if (d != null && durations.contains(d)) duration = d;
-    final l = p.getString('level');
-    if (l != null && levels.contains(l)) level = l;
-    teams = (p.getInt('teams') ?? teams).clamp(1, maxTeams);
+    packIndex = 0;
+    duration = defaultDuration;
+    level = defaultLevel;
+    unlocked.clear();
+    if (!adLocks) {
+      packIndex = (p.getInt('pack') ?? 0).clamp(0, packs.length - 1);
+      final d = p.getInt('duration');
+      if (d != null && durations.contains(d)) duration = d;
+      final l = p.getString('level');
+      if (l != null && levels.contains(l)) level = l;
+    }
+    teams = (p.getInt('teams') ?? 2).clamp(1, maxTeams);
+    howToSeen = p.getBool('howToSeen') ?? false;
+    deck.restore(p.getStringList('used') ?? const []);
     _loadHistory();
   }
 
   void _saveSettings() {
     final p = _prefs;
     if (p == null) return;
-    p.setInt('pack', packIndex);
-    p.setInt('duration', duration);
-    p.setString('level', level);
     p.setInt('teams', teams);
+    if (!adLocks) {
+      p.setInt('pack', packIndex);
+      p.setInt('duration', duration);
+      p.setString('level', level);
+    }
   }
 
   void setPack(int i) {
@@ -131,8 +155,19 @@ class Game {
 
   Future<String?> nextWord() async {
     final lists = await PackData.levelLists(pack);
-    return deck.next(pack, lists, level);
+    final w = deck.next(pack, lists, level);
+    _prefs?.setStringList('used', deck.used);
+    return w;
   }
+
+  void markHowToSeen() {
+    howToSeen = true;
+    _prefs?.setBool('howToSeen', true);
+  }
+
+  bool isUnlocked(String setting) => !adLocks || unlocked.contains(setting);
+
+  void unlock(String setting) => unlocked.add(setting);
 
   // --- geçmiş
 

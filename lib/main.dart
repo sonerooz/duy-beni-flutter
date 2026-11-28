@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'ads.dart';
 import 'game_state.dart';
 import 'sfx.dart';
 import 'ui/common.dart';
@@ -12,6 +13,7 @@ Future<void> main() async {
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await Game.instance.init();
   Sfx.init();
+  Ads.init();
   runApp(const DuyBeniApp());
 }
 

@@ -109,6 +109,17 @@ class PackData {
 /// kelimeler mümkün olduğunca geri verilmez: bir takımın kelimesi diğer takıma gelmesin.
 class Deck {
   final Set<String> _used = {};
+
+  /// Kullanılmış kelimeler (diske yazmak için): uygulama kapanıp açılsa da paket bitene kadar tekrar etmezler.
+  List<String> get used => _used.toList();
+
+  /// Kayıttan okunan kullanılmış kelimeleri yükler.
+  void restore(Iterable<String> words) {
+    _used
+      ..clear()
+      ..addAll(words);
+    _decks.clear();
+  }
   final Set<String> _match = {};
   final Map<String, List<String>> _decks = {};
 

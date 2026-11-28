@@ -1,11 +1,14 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 
 import '../game_state.dart';
 import '../l10n.dart';
 import 'common.dart';
 import 'dictionary.dart';
+import 'howto.dart';
 import 'ready.dart';
 import 'settings.dart';
 
@@ -91,18 +94,56 @@ class _SplashGlowPainter extends CustomPainter {
   bool shouldRepaint(_SplashGlowPainter old) => old.k != k;
 }
 
-/// Ana menü. Geri tuşu uygulamadan çıkar.
-class MenuScreen extends StatelessWidget {
+/// Ana menü. Sağ üstteki çıkış düğmesi ve geri tuşu, onay sorduktan sonra uygulamadan çıkar (Android).
+/// İlk açılışta "Nasıl oynanır" penceresi bir kez gösterilir.
+class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
+
+  @override
+  State<MenuScreen> createState() => _MenuScreenState();
+}
+
+class _MenuScreenState extends State<MenuScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (!Game.instance.howToSeen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || Game.instance.howToSeen) return;
+        Game.instance.markHowToSeen();
+        await showHowToDialog(context);
+      });
+    }
+  }
+
+  Future<void> _exit() async {
+    final ok = await duyConfirm(context, title: tr('exitTitle'), message: tr('exitMessage'), yes: tr('exitYes'), no: tr('exitNo'));
+    if (ok) await SystemNavigator.pop();
+  }
 
   @override
   Widget build(BuildContext context) {
     final w = sw(context), h = sh(context);
+    // iOS'ta uygulamalar kendini kapatmaz (Apple kuralı): çıkış düğmesi yalnız Android'de.
+    final canExit = defaultTargetPlatform == TargetPlatform.android;
     Widget btn(String key, VoidCallback onTap) => DuyButton(width: w * 800 / 1290, height: w * 250 / 1290, fontSize: w * 80 / 1290, text: tr(key), onTap: onTap);
     return DuyPage(
+      onBack: canExit ? _exit : null,
       child: Stack(
         children: [
           Positioned(top: h * 0.045, left: 0, right: 0, child: Center(child: Logo(width: w * 1098 / 1290))),
+          if (canExit)
+            Positioned(
+              top: w * 0.04,
+              right: w * 0.05,
+              child: DuyButton(
+                key: const Key('exit'),
+                width: w * 0.117,
+                height: w * 0.117,
+                onTap: _exit,
+                child: Icon(Icons.power_settings_new, size: w * 0.065, color: kInk),
+              ),
+            ),
           Positioned(
             top: h * 0.43,
             left: 0,

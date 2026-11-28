@@ -160,8 +160,8 @@ void main() {
       g.results = {};
       await g.init(prefs: prefs);
       expect(g.packIndex, 2);
-      expect(g.duration, 90);
-      expect(g.level, 'ZOR');
+      expect(g.duration, 60, reason: 'varsayılan 30 sn bir kez ilerletildi');
+      expect(g.level, 'ORTA', reason: 'varsayılan KOLAY bir kez ilerletildi');
       expect(g.teams, 3);
       expect(g.history[1]!.correct, 6);
       expect(g.history[1]!.pass, 1);
@@ -195,6 +195,35 @@ void main() {
       expect(g.teams, Game.maxTeams);
     });
 
+    test('ilk açılış varsayılanları: Türkçe, 30 sn, kolay; reklam kilidi kapalıyken ayarlar serbest', () async {
+      SharedPreferences.setMockInitialValues({});
+      final g = Game.instance;
+      await g.init();
+      expect(g.packIndex, 0);
+      expect(g.duration, 30);
+      expect(g.level, 'KOLAY');
+      expect(g.isUnlocked('duration'), isTrue);
+      expect(g.howToSeen, isFalse);
+      g.markHowToSeen();
+      await g.init(prefs: await SharedPreferences.getInstance());
+      expect(g.howToSeen, isTrue, reason: 'nasıl oynanır penceresi yalnız ilk açılışta çıkar');
+    });
+
+    test('çıkan kelimeler uygulama yeniden açılınca da tekrar etmez', () async {
+      SharedPreferences.setMockInitialValues({});
+      final g = Game.instance;
+      await g.init();
+      final ilk = <String>{};
+      for (var i = 0; i < 20; i++) {
+        ilk.add((await g.nextWord())!);
+      }
+      expect(ilk.length, 20);
+      await g.init(prefs: await SharedPreferences.getInstance());
+      for (var i = 0; i < 40; i++) {
+        expect(ilk.contains(await g.nextWord()), isFalse);
+      }
+    });
+
     test('döngüler başa sarar', () {
       final g = Game.instance;
       g.duration = 120;
@@ -225,8 +254,8 @@ void main() {
       expect(strings['EN']!['meaning'], 'DEFINITION');
       expect(strings['FR']!['correct'], 'JUSTE');
       for (final lang in strings.keys) {
-        expect(strings[lang]!['howToText']!.toLowerCase(), isNot(contains('forbidden')));
-        expect(strings[lang]!['howToText']!.toLowerCase(), isNot(contains('yasaklı')));
+        expect(strings[lang]!['howToLong']!.toLowerCase(), isNot(contains('forbidden')));
+        expect(strings[lang]!['howToLong']!.toLowerCase(), isNot(contains('yasaklı')));
       }
     });
 
