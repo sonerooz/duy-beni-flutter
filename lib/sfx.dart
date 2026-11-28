@@ -11,6 +11,10 @@ class Sfx {
 
   static Future<void> init() async {
     if (!enabled) return;
+    // Oyun sesleri kısa efektlerdir: arka planda çalan müziği (YouTube Music, Spotify...) durdurmasın, onunla karışsın.
+    try {
+      await AudioPlayer.global.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build());
+    } catch (_) {}
     for (final n in _names) {
       try {
         _pools[n] = await AudioPool.createFromAsset(path: 'audio/$n.wav', maxPlayers: 2);
