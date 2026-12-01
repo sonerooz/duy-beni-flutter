@@ -1,0 +1,24 @@
+pubspec.yaml
+  s_cfd91f3dc1a323::t_7de6030ec9a75f 19
+lib/ui/ready.dart
+  s_cfd91f3dc1a323::t_9b90ac346cfd0a 26,41,43-50,56-62,67,75,91,128,133-165,168
+  s_cfd91f3dc1a323::t_79ebe7400bab0a 166-167
+NOTLAR.md
+  s_cfd91f3dc1a323::t_c8ca4f86179d36 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7145872766cb9fd942718b85f46c995a825d6fa0",
+  "prompts": {},
+  "sessions": {
+    "s_cfd91f3dc1a323": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "445ef8ec-043d-4cf5-9790-660c794ed342",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Soner ÖZ <soner.oz@turkcell.com.tr>"
+    }
+  }
+}
