@@ -63,7 +63,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             ],
           );
         },
-        child: Image.asset('assets/images/splash.png', width: w * 700 / 1290, height: w * 780 / 1290, fit: BoxFit.fill, filterQuality: FilterQuality.medium),
+        child: VectorArt('splash', width: w * 700 / 1290, height: w * 780 / 1290, color: const Color(0xFFFFC704)),
       ),
     );
   }

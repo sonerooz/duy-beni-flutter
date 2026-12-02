@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../l10n.dart';
+import 'vector_art.g.dart';
 
 const kAmber = Color(0xFFFFC000);
 const kInk = Colors.black;
@@ -17,7 +18,12 @@ const kAlarm = Color(0xFFD90D0D);
 const _bgColors = [Color(0xFFE2AD0F), Color(0xFFE2AD0F), Color(0xFFFFD209), Color(0xFFD5B62B), Color(0xFFFAD614)];
 const _bgStops = [0.0, 0.2664609, 0.5483539, 0.968107, 1.0];
 
-double sw(BuildContext c) => MediaQuery.sizeOf(c).width;
+/// Yerleşim genişliği. Tasarım telefon oranında (1290×2796); tablet gibi geniş ekranlarda
+/// genişlik yüksekliğin [kMaxAspect] katıyla sınırlanır ve sayfa ortada bu genişlikte bir
+/// sütun olarak çizilir. Böylece genişliğe göre büyüyen logo ve düğmeler birbirine binmez.
+double sw(BuildContext c) => math.min(MediaQuery.sizeOf(c).width, sh(c) * kMaxAspect);
+
+const kMaxAspect = 0.6;
 
 /// Ekranın kullanılabilir yüksekliği: çentik ve alt çubuk payları düşülür. Yerleşimler
 /// SafeArea içinde bu yüksekliğe göre yapılır; yoksa alttaki düğmeler ekranın dışına taşar.
@@ -75,7 +81,7 @@ class DuyPage extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             const CustomPaint(painter: _BackgroundPainter()),
-            SafeArea(child: child),
+            SafeArea(child: Center(child: SizedBox(width: sw(context), child: child))),
           ],
         ),
       ),
@@ -100,7 +106,47 @@ class Logo extends StatelessWidget {
   final double width;
 
   @override
-  Widget build(BuildContext context) => Image.asset('assets/images/logo.png', width: width, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
+  Widget build(BuildContext context) => VectorArt('logo', width: width);
+}
+
+/// PNG'den çıkarılmış vektör çizim ([vectorArt]); her ekran boyutunda keskin kalır.
+/// Yalnız [width] verilirse yükseklik çizimin oranından hesaplanır.
+class VectorArt extends StatelessWidget {
+  const VectorArt(this.name, {super.key, this.width, this.height, this.color = kInk});
+  final String name;
+  final double? width, height;
+  final Color color;
+
+  static final Map<String, Path> _cache = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final (aw, ah, build) = vectorArt[name]!;
+    final path = _cache.putIfAbsent(name, build);
+    return LayoutBuilder(builder: (_, c) {
+      var w = width ?? (c.hasBoundedWidth ? c.maxWidth : aw);
+      var h = height ?? (width == null && c.hasBoundedHeight ? c.maxHeight : w * ah / aw);
+      return SizedBox(width: w, height: h, child: CustomPaint(painter: _VectorPainter(path, aw, ah, color)));
+    });
+  }
+}
+
+class _VectorPainter extends CustomPainter {
+  const _VectorPainter(this.path, this.aw, this.ah, this.color);
+  final Path path;
+  final double aw, ah;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = math.min(size.width / aw, size.height / ah);
+    canvas.translate((size.width - aw * k) / 2, (size.height - ah * k) / 2);
+    canvas.scale(k);
+    canvas.drawPath(path, Paint()..color = color..isAntiAlias = true);
+  }
+
+  @override
+  bool shouldRepaint(_VectorPainter old) => old.path != path || old.color != color;
 }
 
 /// Amber yuvarlak düğme. Eski Godot sürümündeki kabarık görünüm: düğmenin altında koyu altın

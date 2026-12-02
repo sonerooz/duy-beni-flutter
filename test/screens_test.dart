@@ -201,7 +201,7 @@ void main() {
     g.startSeries();
     await show(const GameScreen());
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.byType(Image).last);
+    await tester.tap(find.byWidgetPredicate((w) => w is VectorArt && w.name == 'sozluk'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump();
     await shot('15_anlam_penceresi');

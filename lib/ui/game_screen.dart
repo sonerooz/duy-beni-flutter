@@ -217,7 +217,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               width: w * 0.13,
               height: w * 0.13,
               onTap: _openMeaning,
-              child: Padding(padding: EdgeInsets.all(w * 0.015), child: Image.asset('assets/images/sozluk_ikon.png', filterQuality: FilterQuality.medium)),
+              child: Padding(padding: EdgeInsets.all(w * 0.015), child: const VectorArt('sozluk', color: Color(0xFF333333))),
             ),
           ),
           // kelime
