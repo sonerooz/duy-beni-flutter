@@ -1,0 +1,36 @@
+lib/ui/common.dart
+  s_dd35857b38a956::t_dd6cefc6e65ed1 84
+  s_dd35857b38a956::t_4e6b03efde01ff 7
+  s_dd35857b38a956::t_5c1a74376194b8 21-26
+  s_dd35857b38a956::t_c91b59747bbc09 109-149
+lib/ui/game_screen.dart
+  s_dd35857b38a956::t_b8b4a6da74f94a 220
+lib/ui/menu.dart
+  s_dd35857b38a956::t_8f5177ecdf3118 66
+test/screens_test.dart
+  s_dd35857b38a956::t_04a03a1963010e 204
+lib/ui/vector_art.g.dart
+  s_dd35857b38a956::t_4fa341594a96c0 1
+  s_dd35857b38a956::t_75ef19ee8d367d 2-13,157-162,324-329,496-498
+  s_dd35857b38a956::t_b30996b0b3c6c9 14-156,163-323,330-495
+tool/trace_art.py
+  s_dd35857b38a956::t_4fa341594a96c0 1-72
+pubspec.yaml
+  s_dd35857b38a956::t_0c0181605a4d28 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0b777aff3f19074eeb6caf3418bd400a5f9108db",
+  "prompts": {},
+  "sessions": {
+    "s_dd35857b38a956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c979c45d-01fe-4c45-af46-03419ed677e1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Soner ÖZ <soner.oz@turkcell.com.tr>"
+    }
+  }
+}
